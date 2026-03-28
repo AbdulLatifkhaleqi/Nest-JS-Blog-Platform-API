@@ -11,10 +11,13 @@ import { UsersModule } from 'src/users/users.module';
 import { ConfigModule } from '@nestjs/config';
 import jwtConfig from 'src/config/jwt.config';
 import { JwtModule } from '@nestjs/jwt';
+import { TokenProvider } from './providers/token.provider';
 
 @Module({
   controllers: [AuthController],
+  exports: [AuthService],
   providers: [
+    TokenProvider,
     AuthService,
     {
       provide: HashingProvider,

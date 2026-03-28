@@ -18,6 +18,7 @@ export class Post extends Document {
     minlength: 8,
   })
   content: string;
+
   @Prop({
     type: Boolean,
     default: true,

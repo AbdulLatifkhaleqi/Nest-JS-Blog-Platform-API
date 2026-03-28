@@ -1,0 +1,25 @@
+
+
+
+POST http://localhost:3000/users/sign-up
+Content-Type : application/json
+{
+    "name":"ali",
+    "email":"ali@gmail.com",
+    "password":"ali1234"
+}
+
+
+
+
+POST http://localhost:3000/users/login
+Content-Type : application/json
+{
+    "email":"ali@gmail.com",
+    "password":"ali1234"
+}
+
+
+PATCH  http://localhost:3000/users
+Content-Type : application/json
+Authorization : Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5YzdiY2I1MjQ3NjUwMjkwYWU0NWRkYiIsImVtYWlsIjoiYWxpQGdtYWlsLmNvbSIsImlhdCI6MTc3NDY5Nzc1OSwiZXhwIjoxNzc0NzAxMzU5LCJhdWQiOiJsb2NhbGhvc3Q6MzAwMCIsImlzcyI6ImxvY2FsaG9zdDozMDAwIn0.lTmcNUqOAJTfE65SiMaOLH7NQkK6OD1MHdBVgRR8M0o

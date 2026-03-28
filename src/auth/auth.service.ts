@@ -11,9 +11,7 @@ import { User } from 'src/users/users.schema';
 import { UsersService } from 'src/users/users.service';
 import { HashingProvider } from './providers/hashing.provider';
 import { LoginDto } from 'src/users/dtos/login.dto';
-import jwtConfig from 'src/config/jwt.config';
-import type { ConfigType } from '@nestjs/config';
-import { JwtService } from '@nestjs/jwt';
+import { TokenProvider } from './providers/token.provider';
 
 @Injectable()
 export class AuthService {
@@ -27,35 +25,33 @@ export class AuthService {
     @Inject(HashingProvider)
     private readonly hashingPassword: HashingProvider,
 
-    @Inject(jwtConfig.KEY)
-    private readonly jwtConfigurtion: ConfigType<typeof jwtConfig>,
-
-    private readonly jwtService: JwtService,
+    private readonly tokenProvider: TokenProvider,
   ) {}
 
+  ////////////////////////////////////////////////////////////
+  /////////////////////////////////////////////////////
+  ////////////////////// Sign up user.
   public async signUp(userData: CreateUserDto) {
-    const user = await this.userService.findUserByEmail(userData.email);
+    const existUser = await this.userService.findUserByEmail(userData.email);
 
-    if (user) {
+    if (existUser) {
       throw new BadRequestException('This email address already exist.');
     }
 
-    const newUser = await this.userModel.create({
+    const hashedPassword = await this.hashingPassword.hashPassword(
+      userData.password,
+    );
+
+    const newUser = new this.userModel({
       ...userData,
-      password: await this.hashingPassword.hashPassword(userData.password),
+      password: hashedPassword,
     });
 
-    const token = await this.jwtService.signAsync(
-      {
-        id: newUser._id,
-        email: newUser.email,
-      },
-      {
-        secret: this.jwtConfigurtion.secret,
-        audience: this.jwtConfigurtion.audience,
-        issuer: this.jwtConfigurtion.issuer,
-        expiresIn: this.jwtConfigurtion.expiresIn,
-      },
+    await newUser.save();
+
+    const token = await this.tokenProvider.generateToken(
+      newUser._id.toString(),
+      newUser.email,
     );
 
     return {
@@ -65,39 +61,34 @@ export class AuthService {
     };
   }
 
+  /////////////////////////////////////////////////////////////
+  //////////////////////////////////////////////////
+  ///////////////////// login user.
   public async login(loginData: LoginDto) {
-    const user = await this.userService.findUserByEmail(loginData.email);
+    const existUser = await this.userService.findUserByEmail(loginData.email);
 
-    if (!user) {
-      throw new BadRequestException('This email is not exist.');
+    if (!existUser) {
+      throw new BadRequestException('Invalid email or  password.');
     }
 
     const isEqual = await this.hashingPassword.comparePassword(
       loginData.password,
-      user.password,
+      existUser.password,
     );
 
     if (!isEqual) {
-      throw new BadRequestException('Incorrect password.');
+      throw new BadRequestException('Invalid email or password.');
     }
 
-    const token = await this.jwtService.signAsync(
-      {
-        id: user._id,
-        email: user.email,
-      },
-      {
-        secret: this.jwtConfigurtion.secret,
-        audience: this.jwtConfigurtion.audience,
-        issuer: this.jwtConfigurtion.issuer,
-        expiresIn: this.jwtConfigurtion.expiresIn,
-      },
+    const token = await this.tokenProvider.generateToken(
+      existUser._id.toString(),
+      existUser.email,
     );
 
     return {
       status: 'success',
       token: token,
-      message: 'User created successfully.',
+      message: 'Login successfully.',
     };
   }
 }
