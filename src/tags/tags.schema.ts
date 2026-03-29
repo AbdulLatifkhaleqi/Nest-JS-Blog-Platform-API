@@ -14,6 +14,7 @@ export class Tag extends Document {
     type: String,
     isRequired: true,
     minlength: 3,
+    unique: true,
   })
   slug: string;
 }

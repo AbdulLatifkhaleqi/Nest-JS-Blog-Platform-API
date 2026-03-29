@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Param,
   Patch,
   Post,
   Req,
@@ -30,13 +31,23 @@ export class PostsController {
     return;
   }
 
-  @Patch()
-  public updatePost(@Body() postData: UpdatePostDto) {
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id')
+  public updatePost(
+    @Body() postData: UpdatePostDto,
+    @Req() req: any,
+    @Param('id') id: any,
+  ) {
+    const userId = req.user.id;
+    const postId = id.toString();
     return;
   }
 
-  @Delete()
-  public deletePost() {
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  public deletePost(@Req() req: any, @Param('id') id: any) {
+    const userId = req.user.id;
+    const postId = id.toString();
     return;
   }
 }
