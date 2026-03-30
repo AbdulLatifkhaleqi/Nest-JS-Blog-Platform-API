@@ -87,7 +87,7 @@ export class TagsService {
     );
 
     if (!updatedTag) {
-      throw new BadRequestException();
+      throw new NotFoundException('Tag not found.');
     }
 
     return {
@@ -104,7 +104,7 @@ export class TagsService {
     const deletedTag = await this.tagModel.findByIdAndDelete(id);
 
     if (!deletedTag) {
-      throw new BadRequestException();
+      throw new NotFoundException('Tag not found.');
     }
 
     return {

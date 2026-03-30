@@ -1,37 +1,23 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import mongoose, { Document } from 'mongoose';
-import { Tag } from 'src/tags/tags.schema';
-import { User } from 'src/users/users.schema';
+import mongoose, { Document, Types } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class Post extends Document {
-  @Prop({
-    type: String,
-    isRequired: true,
-    minlength: 3,
-  })
+  @Prop({ required: true })
   title: string;
 
-  @Prop({
-    type: String,
-    isRequired: true,
-    minlength: 8,
-  })
+  @Prop({ required: true })
   content: string;
 
   @Prop({
-    type: Boolean,
-    default: true,
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
   })
-  isPublished: boolean;
+  author: Types.ObjectId;
 
-  @Prop({ type: { type: mongoose.Schema.Types.ObjectId, ref: User.name } })
-  author: User;
-
-  @Prop({
-    type: [{ type: mongoose.Schema.Types.ObjectId, ref: Tag.name }],
-  })
-  tags?: Tag;
+  @Prop({ type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Tag' }] })
+  tags?: Types.ObjectId[];
 }
 
 export const PostSchema = SchemaFactory.createForClass(Post);

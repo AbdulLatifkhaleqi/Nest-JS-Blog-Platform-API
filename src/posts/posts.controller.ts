@@ -23,31 +23,28 @@ export class PostsController {
   public createPost(@Body() postData: CreatePostDto, @Req() req: any) {
     const userId = req.user.id;
 
-    return;
+    return this.postService.createPost(postData, userId);
   }
 
   @Get()
   public getAllPosts() {
-    return;
+    return this.postService.findAllPost();
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Get(':id')
+  public getOnePost(@Param('id') id: string) {
+    return this.postService.findOnePost(id);
+  }
+
   @Patch(':id')
-  public updatePost(
-    @Body() postData: UpdatePostDto,
-    @Req() req: any,
-    @Param('id') id: any,
-  ) {
-    const userId = req.user.id;
+  public updatePost(@Body() postData: UpdatePostDto, @Param('id') id: any) {
     const postId = id.toString();
-    return;
+    return this.postService.updatePost(postId, postData);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Delete(':id')
-  public deletePost(@Req() req: any, @Param('id') id: any) {
-    const userId = req.user.id;
+  public deletePost(@Param('id') id: any) {
     const postId = id.toString();
-    return;
+    return this.postService.deletePost(postId);
   }
 }
