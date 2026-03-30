@@ -12,7 +12,7 @@ export class TokenProvider {
 
   /////////////////////////////////////////
   ////////////////////////////
-  ////  generate token
+  /////// generate token
   public async generateToken(userId: string, email: string) {
     const token = await this.jwtService.signAsync(
       {

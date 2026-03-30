@@ -9,6 +9,8 @@ import { TagsModule } from './tags/tags.module';
 import { LikesModule } from './likes/likes.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -18,12 +20,24 @@ import { ConfigModule } from '@nestjs/config';
     CommentsModule,
     TagsModule,
     LikesModule,
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60,
+        limit: 10,
+      },
+    ]),
     MongooseModule.forRoot('mongodb://localhost:27017/blog'),
     ConfigModule.forRoot({
       isGlobal: true,
     }),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}
